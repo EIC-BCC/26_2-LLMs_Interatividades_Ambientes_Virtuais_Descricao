@@ -1,4 +1,4 @@
-# TCC – Uso de Modelos de Linguagem na Sugestão de Interatividades e na Descrição Espacial de Ambientes Virtuais
+# Uso de Modelos de Linguagem na Sugestão de Interatividades e na Descrição Espacial de Ambientes Virtuais
 
 ## Informações do Trabalho
 
