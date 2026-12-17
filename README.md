@@ -24,7 +24,6 @@ Durante a pesquisa, foram produzidos:
 
 - Dois prompts para orientar a interpretação dos mapas XML pelas LLMs.
 - Mapas de ambientes virtuais criados no Editor Web E3.
-- Arquivos XML utilizados nos experimentos.
 - Descrições espaciais geradas pelo ChatGPT, Gemini e Claude.
 - Reconstruções gráficas dos ambientes, elaboradas a partir da interpretação do participante.
 - Análises comparativas dos resultados experimentais.
