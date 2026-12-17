@@ -1,6 +1,6 @@
 # Uso de Modelos de Linguagem na Sugestão de Interatividades e na Descrição Espacial de Ambientes Virtuais
 
-## Informações do Trabalho
+## 📄 Informações do Trabalho
 
 - **Título do TCC:** Uso de Modelos de Linguagem na Sugestão de Interatividades e na Descrição Espacial de Ambientes Virtuais
 - **Aluno:** Stevan Santana dos Santos
@@ -18,7 +18,7 @@ A pesquisa investiga a capacidade de Modelos de Linguagem de Grande Porte (**LLM
 
 A pesquisa também contempla dois experimentos com um participante com deficiência visual, utilizados para avaliar a compreensão das descrições espaciais geradas pelas LLMs.
 
-## Materiais Produzidos
+## 📦 Materiais Produzidos
 
 Durante a pesquisa, foram produzidos:
 
@@ -29,7 +29,7 @@ Durante a pesquisa, foram produzidos:
 - Reconstruções gráficas dos ambientes, elaboradas a partir da interpretação do participante.
 - Análises comparativas dos resultados experimentais.
 
-## Ferramentas Utilizadas
+## 🛠️ Ferramentas Utilizadas
 
 - **[Editor Web E3](https://achernar.eic.cefet-rj.br/e3/)**
 - **[ChatGPT (OpenAI)](https://chat.openai.com/)**
