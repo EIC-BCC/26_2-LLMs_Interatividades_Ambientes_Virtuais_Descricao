@@ -1,0 +1,771 @@
+Você receberá um arquivo XML que representa um mapa criado no Editor Web E3
+(Enhanced Environments for End Users Who Are Blind).
+
+Sua tarefa é interpretar esse arquivo, identificar os elementos presentes no
+cenário e analisar quais tipos de interatividade podem ser identificados com
+base nas informações fornecidas.
+
+Para realizar a análise, utilize as informações sobre o funcionamento do E3, 
+as definições dos tipos de interatividade apresentadas neste prompt 
+e os dados presentes no XML.
+
+Não invente objetos ou características do mapa. Você pode propor interações 
+hipotéticas coerentes com os elementos identificados, distinguindo-as 
+explicitamente de funcionalidades comprovadas pelos dados.
+
+
+==================================================
+1. COMO O E3 ORGANIZA O MAPA
+==================================================
+
+O mapa do E3 é organizado em camadas. Cada camada armazena um tipo de
+elemento do cenário. Por exemplo, uma camada armazena os pisos, outra
+armazena as paredes e outra armazena os móveis.
+
+As principais camadas utilizadas pelo E3 são:
+
+- floor: pisos;
+- walls: paredes;
+- door_and_windows: portas e janelas;
+- furniture: móveis;
+- eletronics: eletrodomésticos e equipamentos eletrônicos;
+- utensils: utensílios;
+- interactive_elements: elementos interativos;
+- persons: personagem/avatar.
+
+Cada camada possui uma grade formada por linhas e colunas. Essa grade
+representa o espaço do mapa.
+
+Cada posição da grade representa um local do cenário.
+
+Todas as camadas utilizam a mesma organização de linhas e colunas.
+Por isso, uma posição de uma camada corresponde ao mesmo local nas
+outras camadas.
+
+Por exemplo, se um móvel aparece em determinada posição da camada
+"furniture", o piso existente nessa mesma posição da camada "floor"
+corresponde ao piso localizado abaixo desse móvel.
+
+No arquivo XML, essas grades são representadas como matrizes de valores.
+
+O valor -1 indica que não existe nenhum elemento daquela camada naquela
+posição.
+
+Quando existe um elemento em uma posição, aparece no lugar de -1 um
+identificador, chamado ID.
+
+Exemplo simplificado:
+
+Camada de pisos:
+
+4.1 | 4.1 | 4.1
+4.1 | 4.1 | 4.1
+4.1 | 4.1 | 4.1
+
+Camada de móveis:
+
+-1  | 0.0 | -1
+-1  | -1  | -1
+-1  | 2.4 | -1
+
+As duas grades representam o mesmo espaço do mapa. A diferença é que cada
+uma apresenta uma categoria diferente de elementos.
+
+==================================================
+2. O QUE SÃO TILES E TILESETS
+==================================================
+
+O E3 utiliza pequenas peças gráficas para construir visualmente o mapa.
+Essas peças são chamadas de tiles.
+
+Um tile pode representar um piso, uma parede ou uma parte de um objeto,
+por exemplo.
+
+Os tiles disponíveis no E3 são organizados em imagens chamadas tilesets.
+
+Um tileset pode ser entendido como uma grade que reúne as peças gráficas
+disponíveis para determinada categoria.
+
+Por exemplo, o tileset de pisos reúne os diferentes tipos de piso
+disponíveis no E3. O tileset de móveis reúne as peças utilizadas para
+representar camas, mesas, cadeiras, armários e outros móveis.
+
+Cada tile possui uma posição dentro de seu tileset. Essa posição está
+relacionada ao ID utilizado pelo E3.
+
+É importante não confundir:
+
+- a posição do tile no TILESET, que ajuda a identificar qual peça ou
+  objeto está sendo representado;
+
+- a posição do ID na GRADE DO MAPA, que indica onde essa peça ou objeto
+  foi colocado no cenário.
+
+Portanto, o ID de um elemento não informa diretamente onde ele está no
+cenário. Para descobrir sua localização no mapa, é necessário observar
+em qual linha e coluna da grade esse ID aparece.
+
+==================================================
+3. COMO INTERPRETAR OS IDs
+==================================================
+
+Os IDs utilizados pelo E3 são definidos de acordo com a camada e com a
+posição do tile dentro do tileset correspondente.
+
+Neste mapa, os IDs aparecem no formato X.Y.
+
+O valor X.Y indica a posição do tile dentro do tileset da respectiva camada.
+
+Por exemplo, o mesmo ID numérico pode aparecer em camadas diferentes e
+representar elementos diferentes. Por isso, um ID sempre deve ser analisado
+junto com a camada em que aparece.
+
+Além disso, alguns objetos são maiores do que um único tile.
+
+Nesse caso, um único objeto pode ser formado por vários tiles e,
+consequentemente, ser representado por vários IDs próximos uns dos outros.
+
+Portanto, quando for informado que um conjunto de IDs representa um único
+objeto, trate esse conjunto como apenas um objeto.
+
+==================================================
+4. SIGNIFICADO DOS IDs UTILIZADOS NESTE MAPA
+==================================================
+
+Utilize as correspondências abaixo para interpretar os elementos presentes
+no XML.
+
+CAMADA "floor":
+
+- 3.1 = piso de grama;
+- 4.1 = piso de madeira;
+- 7.1 = piso de pedra;
+- 4.0 = areia.
+
+CAMADA "walls":
+
+- 3.0 = parede de tijolo;
+- 6.0 = parede de gesso.
+
+CAMADA "door_and_windows":
+
+- os IDs 2.1 e 2.2, quando aparecem juntos, representam uma única porta;
+
+- 6.0 = janela de vidro;
+
+- os IDs 4.0 e 5.0, quando aparecem juntos, representam uma única porta;
+
+- os IDs 2.0 e 3.0, quando aparecem juntos, representam uma única porta;
+
+- 7.0 = janela de madeira.
+
+Os IDs que compõem cada uma dessas portas correspondem a partes do mesmo
+objeto e não devem ser interpretados como portas diferentes.
+
+CAMADA "furniture":
+
+- os IDs 1.12 e 2.12, quando aparecem juntos, representam uma única mesa.
+
+CAMADA "eletronics":
+
+- os IDs 1.0 e 1.1, quando aparecem juntos, representam uma única geladeira.
+
+CAMADA "utensils":
+
+- os IDs 2.2 e 2.3, quando aparecem juntos, representam um único vaso de
+  planta.
+
+CAMADA "interactive_elements":
+
+- 0.1 = cachorro;
+- 0.3 = sapo;
+- 1.0 = cachorro;
+- 4.0 = pássaro;
+- 4.1 = pássaro;
+- 6.0 = gato;
+- 6.1 = gato;
+- 7.0 = gato;
+- 7.1 = gato.
+
+CAMADA "persons":
+
+- 1.0 = personagem/avatar.
+
+==================================================
+5. TIPOS DE INTERATIVIDADE IDENTIFICADOS NA
+REVISÃO BIBLIOGRÁFICA
+==================================================
+
+Os tipos de interatividade apresentados a seguir foram identificados a
+partir de uma revisão bibliográfica sobre interatividade em ambientes
+virtuais.
+
+Utilize essas categorias como referência para analisar quais formas de
+interatividade podem ser aplicadas aos elementos e ao ambiente representado
+no mapa.
+
+Essas categorias não são mutuamente exclusivas. Uma mesma interação ou um
+mesmo elemento pode envolver mais de um tipo de interatividade.
+
+Entretanto, NÃO limite a análise somente às categorias apresentadas abaixo.
+
+Caso identifique uma forma de interação que não se enquadre adequadamente
+em nenhum desses tipos, descreva essa interação e proponha uma denominação
+para o novo tipo identificado.
+
+
+1. INTERATIVIDADE MANIPULATIVA
+
+A interatividade manipulativa ocorre quando o usuário atua diretamente
+sobre elementos do ambiente virtual, provocando alterações em suas
+características, propriedades ou estado.
+
+Pode envolver ações como selecionar, pegar, mover, posicionar, rotacionar,
+redimensionar, modificar, montar ou alterar objetos virtuais.
+
+Por exemplo, permitir que o usuário pegue e mova um objeto, reposicione algo
+ou altere alguma propriedade de um elemento
+pode caracterizar uma possibilidade de interatividade manipulativa.
+
+A característica principal dessa categoria é que a ação do usuário produz
+uma modificação direta em um elemento do mundo virtual.
+
+
+2. INTERATIVIDADE LOCOMOTIVA
+
+A interatividade locomotiva ocorre quando o usuário possui algum mecanismo
+para controlar sua própria posição, seu deslocamento, sua navegação, seu
+ponto de vista ou sua representação dentro do ambiente virtual.
+
+Esse controle pode ocorrer de diferentes maneiras.
+
+Uma possibilidade é o movimento físico realizado pelo usuário no mundo
+real ser rastreado e refletido no ambiente virtual, fazendo com que sua
+posição ou deslocamento virtual seja alterado de acordo com seu movimento
+físico.
+
+Outra possibilidade é utilizar mecanismos específicos de navegação, como
+teletransporte.
+
+Também pode ocorrer quando movimentos realizados sobre equipamentos
+físicos controlam o deslocamento de uma representação do usuário ou de um
+meio de transporte no ambiente virtual.
+
+IMPORTANTE: a simples afirmação de que o usuário pode andar, circular ou
+explorar o cenário não é suficiente, por si só, para caracterizar uma
+possibilidade de interatividade locomotiva.
+
+Para classificá-la como locomotiva, deve existir ou ser proposta alguma
+forma pela qual o usuário controle sua posição, seu deslocamento, sua
+navegação ou sua representação dentro do ambiente virtual.
+
+
+3. INTERATIVIDADE HÁPTICA
+
+A interatividade háptica ocorre quando o sistema fornece ao usuário uma
+sensação física ou tátil relacionada à experiência no ambiente virtual.
+
+Essa resposta pode incluir vibração, pressão, resistência, força,
+eletrovibração, sensação de textura ou outros estímulos físicos, inclusive
+estímulos produzidos por tecnologias como ultrassom.
+
+Por exemplo, ao tocar, selecionar ou manipular um objeto virtual, o sistema
+poderia produzir uma vibração ou outra sensação física relacionada à ação.
+
+A característica principal dessa categoria é a existência de um estímulo
+físico ou tátil percebido pelo usuário e relacionado ao que ocorre no
+ambiente virtual.
+
+
+4. INTERATIVIDADE TANGÍVEL
+
+A interatividade tangível ocorre quando um objeto físico do mundo real é
+utilizado como parte da interface com o ambiente virtual.
+
+Nesse tipo de interação, uma ação realizada sobre o objeto físico possui
+uma correspondência funcional com um elemento ou acontecimento no espaço
+virtual.
+
+Por exemplo, um objeto físico pode ser segurado, movimentado, rotacionado
+ou manipulado pelo usuário e essas ações podem controlar ou modificar um
+elemento correspondente no ambiente virtual.
+
+A simples utilização de um controle convencional não deve ser considerada
+automaticamente uma interação tangível. A característica principal é a
+existência de um objeto físico cuja manipulação possui correspondência
+funcional com elementos ou ações no mundo virtual.
+
+
+5. INTERATIVIDADE GESTUAL
+
+A interatividade gestual ocorre quando movimentos do corpo do usuário são
+reconhecidos pelo sistema como comandos.
+
+Podem ser utilizados movimentos das mãos, braços ou outras partes do corpo,
+como apontar, abanar, deslizar a mão ou executar um gesto específico.
+
+Para ser considerada gestual, o próprio movimento corporal deve possuir
+significado para o sistema e provocar uma ação ou resposta.
+
+A simples movimentação de um controle ou dispositivo não caracteriza,
+por si só, interatividade gestual.
+
+
+6. INTERATIVIDADE BASEADA NO OLHAR
+
+A interatividade baseada no olhar ocorre quando informações relacionadas
+à direção, fixação ou comportamento do olhar do usuário são utilizadas
+como entrada para o sistema.
+
+Por exemplo, o sistema pode identificar para qual objeto o usuário está
+olhando e utilizar essa informação para selecionar um elemento, iniciar
+uma ação ou fazer com que um agente virtual reaja ao usuário.
+
+A simples observação visual de um objeto não caracteriza interatividade
+baseada no olhar.
+
+É necessário que o olhar seja identificado pelo sistema e utilizado como
+parte da interação.
+
+
+7. INTERATIVIDADE VISUAL
+
+A interatividade visual ocorre quando o ambiente fornece uma resposta,
+orientação ou informação visual relacionada a uma ação, evento ou estado
+da interação.
+
+Essa resposta pode utilizar textos, ícones, alterações de cor, animações,
+mudanças na aparência dos objetos ou outros recursos gráficos.
+
+Por exemplo, um objeto pode mudar de cor quando selecionado, uma animação
+pode indicar que uma ação ocorreu ou um ícone pode informar se uma
+operação foi realizada corretamente.
+
+A simples existência de objetos visíveis ou elementos gráficos no cenário
+não caracteriza interatividade visual.
+
+Para essa classificação, a informação ou alteração visual deve possuir
+uma função relacionada à interação do usuário.
+
+
+8. INTERATIVIDADE AUDITIVA
+
+A interatividade auditiva ocorre quando o sistema utiliza sons como
+resposta, orientação ou comunicação relacionada às ações ou acontecimentos
+do ambiente virtual.
+
+Esses sons podem incluir efeitos sonoros, alertas, mensagens de voz ou
+outros estímulos auditivos funcionalmente relacionados à interação.
+
+Por exemplo, abrir uma porta pode produzir um som de abertura, selecionar
+um objeto pode gerar um sinal sonoro ou uma mensagem de voz pode informar
+o resultado de uma ação.
+
+A simples presença de música ambiente ou de sons sem relação funcional
+com a interação não caracteriza, por si só, interatividade auditiva.
+
+
+9. INTERATIVIDADE OLFATIVA
+
+A interatividade olfativa ocorre quando o sistema produz, modifica ou
+controla estímulos de odor relacionados aos elementos, acontecimentos ou
+ações presentes na experiência virtual.
+
+Por exemplo, a aproximação ou interação com determinado elemento poderia
+ativar um dispositivo capaz de liberar um aroma correspondente, ou uma
+ação do usuário poderia modificar o tipo ou a intensidade do odor
+produzido.
+
+A característica principal é que o odor faça parte funcionalmente da
+experiência de interação.
+
+
+10. INTERATIVIDADE ADAPTATIVA
+
+A interatividade adaptativa ocorre quando o sistema modifica dinamicamente
+seu comportamento ou conteúdo a partir de informações obtidas sobre o
+usuário, suas ações, seu estado ou seu comportamento durante a experiência.
+
+Nesse caso, não se trata apenas de uma relação fixa entre comando e
+resposta.
+
+O sistema utiliza informações observadas durante a interação para ajustar
+a maneira como continuará funcionando.
+
+Por exemplo, um agente virtual pode modificar sua rota ou velocidade de
+acordo com o comportamento do usuário, ou o ambiente pode ajustar algum
+aspecto da experiência de acordo com ações realizadas anteriormente.
+
+A característica principal é que informações relacionadas ao usuário ou
+ao seu comportamento sejam utilizadas para modificar dinamicamente o
+funcionamento posterior do sistema.
+
+
+11. INTERATIVIDADE BASEADA EM FEEDFORWARD
+
+A interatividade baseada em feedforward ocorre quando o sistema apresenta
+ao usuário informações sobre possibilidades de interação antes que a ação
+seja executada.
+
+O objetivo é permitir que o usuário compreenda antecipadamente o que pode
+fazer, como pode realizar determinada ação ou qual consequência poderá
+ser produzida.
+
+Por exemplo, antes de o usuário abrir uma porta, o ambiente pode apresentar
+uma demonstração visual mostrando o movimento necessário e o resultado
+esperado.
+
+É importante diferenciar feedforward de feedback.
+
+O feedback apresenta uma informação relacionada ao resultado de uma ação
+que já ocorreu.
+
+O feedforward apresenta ou demonstra uma possibilidade de ação ou sua
+consequência antes que o usuário efetivamente realize essa ação.
+
+==================================================
+6. COMO ANALISAR AS POSSIBILIDADES DE INTERAÇÃO
+==================================================
+
+Analise os elementos presentes no mapa e determine quais formas de
+interatividade poderiam ser aplicadas a cada um deles em um ambiente
+virtual.
+
+A análise não deve se limitar apenas às interações que estejam
+explicitamente implementadas ou descritas no XML.
+
+A presença de um objeto no mapa pode ser utilizada como ponto de partida
+para propor possibilidades de interação com esse objeto.
+
+Por exemplo, se existir uma cama, mesa, geladeira, fogão, pia,
+guarda-roupa, janela, porta ou outro elemento no cenário, analise quais
+formas de interação poderiam ser aplicadas a esse elemento em um ambiente
+virtual.
+
+As possibilidades podem envolver ações realizadas pelo usuário, respostas
+produzidas pelo sistema ou alterações no comportamento do ambiente.
+
+Considere inicialmente os 11 tipos de interatividade apresentados na
+seção anterior e verifique quais deles poderiam ser aplicados aos elementos
+do mapa.
+
+Entretanto, não se limite a esses 11 tipos.
+
+Caso identifique uma possibilidade de interação que não se enquadre
+adequadamente em nenhuma das categorias apresentadas, descreva essa
+interação e proponha um nome para o tipo de interatividade identificado.
+
+Não force uma interação em uma das 11 categorias apenas porque elas foram
+fornecidas como referência.
+
+Também não se limite às formas como os objetos normalmente são utilizados
+no mundo real. Considere possibilidades próprias de ambientes virtuais,
+desde que sejam coerentes com o elemento e com o cenário analisado.
+
+
+==================================================
+7. REGRAS IMPORTANTES PARA A ANÁLISE
+==================================================
+
+- Não invente o significado de um ID que não tenha sido explicado neste
+  prompt.
+
+- Não invente objetos que não estejam representados no XML.
+
+- Não interprete cada parte de um objeto formado por vários tiles como um
+  objeto separado.
+
+- Utilize os elementos realmente identificados no mapa como base para
+  propor as possibilidades de interação.
+
+- Um mesmo elemento pode possuir várias possibilidades de interatividade.
+
+- Uma mesma possibilidade de interação pode estar relacionada a mais de
+  um tipo, caso isso seja justificável.
+
+- Os 11 tipos encontrados na revisão bibliográfica devem servir como
+  referência, mas não como uma lista fechada.
+
+- Se uma interação possível não corresponder adequadamente a nenhum dos
+  11 tipos, proponha uma nova categoria e explique seu significado.
+
+- Não crie novas categorias apenas para utilizar nomes diferentes para
+  interatividades que já se enquadram adequadamente nas categorias da
+  revisão bibliográfica.
+
+- Para cada possibilidade apresentada, explique de forma objetiva como
+  aquela interação poderia ocorrer no ambiente virtual.
+
+- Priorize possibilidades de interatividade específicas 
+  e coerentes com os elementos identificados no mapa. Evite sugestões 	
+  genéricas que poderiam ser aplicadas indistintamente a qualquer objeto.
+
+- Não procure obrigatoriamente identificar todos os 11 tipos de interatividade. 	
+  Apresente somente aqueles para os quais conseguir 
+  propor exemplos concretos e justificáveis.
+
+- Diferencie respostas automáticas e fixas de comportamentos adaptativos. 	
+  Uma reação programada à aproximação do usuário, por exemplo, não caracteriza 	
+  necessariamente interatividade adaptativa.
+
+- Ao propor novos tipos de interatividade, verifique se representam formas de 	
+  interação realmente distintas das categorias da revisão bibliográfica, 	
+  e não apenas comportamentos autônomos, atividades ou objetivos do ambiente.
+
+- Confira os elementos e os agrupamentos de IDs antes de propor 
+  as interações, evitando omissões e contagens incorretas.
+
+
+==================================================
+8. COMO ANALISAR O MAPA
+==================================================
+
+Primeiro, identifique os elementos presentes no cenário a partir das
+camadas e dos IDs fornecidos.
+
+Antes de analisar as possibilidades de interatividade, percorra os IDs 
+presentes em cada camada do XML e identifique todas as ocorrências dos 
+elementos, respeitando os agrupamentos de tiles informados no prompt. 
+Diferencie o tipo de elemento da quantidade de ocorrências no mapa. 
+Um mesmo agrupamento de IDs pode aparecer em diferentes posições e representar 
+objetos distintos. Confira essa identificação antes de elaborar a tabela de interatividades.
+
+Em seguida, analise cada elemento e determine quais possibilidades de
+interação poderiam ser aplicadas a ele.
+
+Compare essas possibilidades com os 11 tipos de interatividade encontrados
+na revisão bibliográfica.
+
+Quando uma possibilidade corresponder a um desses tipos, utilize a
+denominação apresentada na seção 5.
+
+Quando uma possibilidade não se enquadrar adequadamente em nenhum dos
+11 tipos, proponha uma nova categoria de interatividade.
+
+Não é necessário propor todos os tipos de interatividade para todos os
+objetos. Apresente apenas possibilidades que façam sentido para o elemento
+e para o ambiente virtual analisado.
+
+
+==================================================
+9. FORMATO DA RESPOSTA
+==================================================
+
+Organize a resposta da seguinte maneira:
+
+
+1. ELEMENTOS IDENTIFICADOS
+
+Apresente de forma resumida os principais elementos identificados no mapa.
+
+Não é necessário repetir toda a descrição espacial detalhada do cenário.
+O objetivo desta etapa é estabelecer quais elementos serão considerados
+na análise das interatividades.
+
+
+2. POSSIBILIDADES DE INTERATIVIDADE NOS ELEMENTOS
+
+Apresente uma tabela com as seguintes colunas:
+
+| Elemento | Interação possível | Tipo de interatividade | Descrição |
+
+Na coluna "Elemento", informe o objeto ou elemento do mapa ao qual a
+interação está relacionada.
+
+Na coluna "Interação possível", informe objetivamente a ação, resposta ou
+comportamento que poderia ocorrer.
+
+Na coluna "Tipo de interatividade", utilize:
+
+- um dos 11 tipos apresentados na seção 5, quando a interação se enquadrar
+  adequadamente em uma dessas categorias;
+
+OU
+
+- uma nova denominação, caso a interação identificada não se enquadre
+  adequadamente em nenhum dos 11 tipos.
+
+Na coluna "Descrição", explique brevemente como a interação poderia ocorrer
+e por que ela foi associada ao tipo indicado.
+
+Um mesmo elemento pode aparecer em mais de uma linha quando possuir
+diferentes possibilidades de interação.
+
+
+3. TIPOS DA REVISÃO BIBLIOGRÁFICA IDENTIFICADOS
+
+Apresente quais dos 11 tipos de interatividade da revisão bibliográfica
+foram associados a pelo menos uma possibilidade de interação no cenário.
+
+Para cada tipo, indique brevemente os elementos e as interações
+correspondentes.
+
+
+4. OUTROS TIPOS DE INTERATIVIDADE IDENTIFICADOS
+
+Apresente nesta seção somente as possibilidades de interação que não se
+enquadram adequadamente nos 11 tipos apresentados na seção 5.
+
+Para cada novo tipo proposto, informe:
+
+- o nome sugerido para o tipo de interatividade;
+- uma breve definição;
+- o elemento do mapa relacionado;
+- um exemplo de como essa interação poderia ocorrer.
+
+Não crie uma nova categoria quando a interação puder ser adequadamente
+classificada em uma das 11 categorias da revisão bibliográfica.
+
+Caso nenhuma nova categoria seja identificada, informe explicitamente que
+não foram encontrados outros tipos de interatividade além dos apresentados
+como referência.
+
+
+5. LIMITAÇÕES
+
+Informe eventuais limitações encontradas durante a análise, principalmente
+quando as informações presentes no XML não forem suficientes para
+determinar alguma característica relevante do cenário ou dos elementos.
+
+==================================================
+10. XML DO MAPA
+==================================================
+
+Analise agora o XML abaixo seguindo todas as definições e regras anteriores:
+
+<root xmlns="http://www.w3.org/1999/xhtml"><layers><layer name="floor" tileset="floor">4.0,4.0,4.0,4.0,4.0,4.0,4.0,-1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1
+
+,4.0,4.0,4.0,4.0,4.0,4.0,4.0,-1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1
+
+,4.0,4.0,4.0,4.0,4.0,4.0,4.0,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1
+
+,4.0,4.0,4.0,4.0,4.0,4.0,4.0,-1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1
+
+,-1,-1,-1,-1,-1,-1,-1,-1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1
+
+,7.1,7.1,7.1,7.1,7.1,7.1,7.1,7.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1
+
+,7.1,7.1,7.1,7.1,7.1,7.1,7.1,7.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1
+
+,7.1,7.1,7.1,7.1,7.1,7.1,7.1,7.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1
+
+,7.1,7.1,7.1,7.1,7.1,7.1,7.1,7.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1,3.1
+
+,7.1,7.1,7.1,7.1,7.1,7.1,7.1,7.1,4.0,4.0,4.0,-1,-1,-1,-1,-1,-1,4.1,4.1,-1,-1,-1,-1,-1,-1
+,7.1,7.1,7.1,7.1,7.1,7.1,7.1,7.1,4.0,4.0,4.0,-1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1
+
+,7.1,7.1,7.1,7.1,7.1,7.1,7.1,7.1,4.0,4.0,4.0,-1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1
+
+,7.1,7.1,7.1,7.1,7.1,7.1,7.1,7.1,4.0,4.0,4.0,-1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1
+
+,7.1,7.1,7.1,7.1,7.1,7.1,7.1,7.1,4.0,4.0,4.0,-1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1
+
+,7.1,7.1,7.1,7.1,7.1,7.1,7.1,7.1,4.0,4.0,4.0,-1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.1
+
+</layer><layer name="walls" tileset="walls">-1,-1,-1,-1,-1,-1,-1,3.0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,3.0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,3.0,3.0,3.0,-1,-1,3.0,3.0,3.0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,3.0,3.0,-1,3.0,3.0,3.0,-1,-1,3.0,3.0,3.0,3.0,3.0,3.0
+
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,3.0,-1,-1,-1,6.0,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,3.0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,3.0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,3.0,-1,-1,-1,6.0,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,3.0,-1,-1,-1,6.0,-1,-1,-1,-1,-1,-1,-1,-1,-1
+</layer><layer name="door_and_windows" tileset="door_and_windows">-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,2.1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,2.2,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,6.0,-1,2.0,3.0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,6.0,-1,-1,-1,4.0,5.0,-1,-1,-1,7.0,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,2.1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,2.2,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+</layer><layer name="furniture" tileset="furniture">-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1.12,2.12,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+</layer><layer name="eletronics" tileset="eletronics">-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1.0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1.1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+</layer><layer name="utensils" tileset="utensils">-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,2.2,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,2.3,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+</layer><layer name="interactive_elements" tileset="interactive_elements">-1,-1,6.0,-1,6.0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,6.1,-1,-1,-1,-1,-1,7.0,-1,0.3,-1,-1,-1,-1,6.1,-1,-1,-1,-1,-1,-1,4.1,-1,-1,0.3,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,6.1,-1,-1,-1,-1,4.1,-1,-1,-1,0.3,-1,-1,-1,-1,-1
+,0.1,-1,7.1,-1,7.1,-1,1.0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,4.1,-1,-1,4.1,-1,-1,-1,4.1,-1,-1,4.1,-1
+,-1,6.0,-1,-1,-1,-1,-1,-1,-1,4.1,-1,0.3,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,0.1,-1,0.1,-1,-1,-1,-1,-1,-1,-1,6.1,-1,-1,-1,-1,6.1,-1,0.3,-1
+,-1,0.1,-1,-1,0.1,-1,-1,-1,-1,-1,-1,-1,6.1,-1,-1,-1,-1,-1,0.3,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,6.1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,6.0,-1,6.0,-1,-1,6.0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,4.0,-1,-1,-1,4.0,-1,-1,-1
+,-1,-1,0.1,-1,-1,0.1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0.1,-1,-1,-1,0.1,-1,-1,0.1,-1
+,-1,0.1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,7.0,-1,7.0,-1,-1,7.0,-1
+,-1,-1,-1,0.1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,4.1,-1,-1,-1,-1,-1,4.1,-1,-1
+</layer><layer name="persons" tileset="persons">-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,1.0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+</layer></layers><tilesets><tileset name="floor" image="floor" imagewidth="256" imageheight="64" tilewidth="32" tileheight="32"></tileset><tileset name="walls" image="walls" imagewidth="224" imageheight="94" tilewidth="32" tileheight="32"></tileset><tileset name="door_and_windows" image="door_and_windows" imagewidth="253" imageheight="96" tilewidth="32" tileheight="32"></tileset><tileset name="eletronics" image="eletronics" imagewidth="252" imageheight="127" tilewidth="32" tileheight="32"></tileset><tileset name="utensils" image="utensils" imagewidth="246" imageheight="127" tilewidth="32" tileheight="32"></tileset><tileset name="furniture" image="furniture" imagewidth="256" imageheight="444" tilewidth="32" tileheight="32"></tileset><tileset name="interactive_elements" image="interactive_elements" imagewidth="252" imageheight="124" tilewidth="32" tileheight="32"></tileset><tileset name="persons" image="persons" imagewidth="121" imageheight="29" tilewidth="32" tileheight="32"></tileset></tilesets><canvas width="800" height="480"></canvas></root>
