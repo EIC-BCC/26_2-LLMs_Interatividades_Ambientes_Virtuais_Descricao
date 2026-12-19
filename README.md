@@ -7,6 +7,8 @@
 - **Semestre de Defesa:** 2026.2
 - **Instituição:** Universidade Federal de Ciência e Inovação do Rio de Janeiro (UFCIRJ)
 
+**[PDF do TCC](./tcc.pdf)**
+
 ## 📖 Sobre o Projeto
 
 Este repositório reúne a monografia de caráter exploratório e experimental do Trabalho de Conclusão de Curso. 
