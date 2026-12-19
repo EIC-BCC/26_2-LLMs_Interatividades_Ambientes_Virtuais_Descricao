@@ -24,8 +24,8 @@ A pesquisa também contempla dois experimentos com um participante com deficiên
 
 - **`docs/tcc.pdf`** — Versão final da monografia.
 - **`docs/prompts/`** — Prompts elaborados para orientar a interpretação dos mapas XML pelas LLMs:
-  - `prompt-1-descricao-espacial.md`
-  - `prompt-2-sugestao-interatividade.md`
+  - `prompt-1-descricao-espacial.txt`
+  - `prompt-2-sugestao-interatividade.txt`
 - **`docs/mapas/`** — Os 5 cenários construídos no Editor Web E3 (cada pasta contém o arquivo `map.xml` e a `imagem.png` correspondente):
   - `cenario-domestico/`
   - `cenario-animais/`
